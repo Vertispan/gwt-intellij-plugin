@@ -4,7 +4,8 @@ name: Build
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    # TODO BEFORE MERGE: drop ci-working-dir, only here to test the cache
+    branches: [main, ci-working-dir]
   pull_request:
 
 permissions:
