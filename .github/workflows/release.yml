@@ -6,10 +6,6 @@ name: Release
 on:
   release:
     types: [published]
-  # TODO BEFORE MERGE: remove this trigger, the TAG fallback, and the upload
-  # step's if; only here to test the cache
-  push:
-    branches: [ci-working-dir]
 
 permissions:
   contents: write
@@ -32,10 +28,9 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew buildPlugin -PpluginVersion="${TAG#v}"
         env:
-          TAG: ${{ github.event.release.tag_name || 'v0.0.0-cache-test' }}
+          TAG: ${{ github.event.release.tag_name }}
 
       - name: Upload to release
-        if: github.event_name == 'release'
         run: gh release upload "$TAG" build/distributions/*.zip
         env:
           TAG: ${{ github.event.release.tag_name }}
