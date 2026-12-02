@@ -3,6 +3,7 @@ name: Build and Release GWT
 
 on:
   workflow_dispatch:
+  push:
 
 jobs:
   build-and-release:
@@ -26,11 +27,10 @@ jobs:
         run: |
           VERSION=$(grep '^pluginVersion\s*=' gradle.properties | sed 's/pluginVersion\s*=\s*\(.*\)/\1/')
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-        working-directory: gwt
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: gwt-v${{ steps.version.outputs.version }}
-          name: GWT v${{ steps.version.outputs.version }}
-          files: gwt/build/distributions/*.zip
+#      - name: Create GitHub Release
+#        uses: softprops/action-gh-release@v2
+#        with:
+#          tag_name: gwt-v${{ steps.version.outputs.version }}
+#          name: GWT v${{ steps.version.outputs.version }}
+#          files: build/distributions/*.zip
