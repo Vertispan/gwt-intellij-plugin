@@ -1,12 +1,9 @@
 # Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
-name: Build and Release GWT
+name: Release
 
 # Publishing a GitHub release builds the plugin with the release's tag as its
 # version (a leading "v" is stripped) and attaches the zip to that release.
 on:
-  workflow_dispatch:
-  push:
-  pull_request:
   release:
     types: [published]
 
@@ -14,7 +11,7 @@ permissions:
   contents: write
 
 jobs:
-  build-and-release:
+  release:
     runs-on: ubuntu-latest
 
     steps:
@@ -29,17 +26,11 @@ jobs:
           cache: 'gradle'
 
       - name: Build with Gradle
-        if: github.event_name != 'release'
-        run: ./gradlew buildPlugin
-
-      - name: Build release with Gradle
-        if: github.event_name == 'release'
         run: ./gradlew buildPlugin -PpluginVersion="${TAG#v}"
         env:
           TAG: ${{ github.event.release.tag_name }}
 
       - name: Upload to release
-        if: github.event_name == 'release'
         run: gh release upload "$TAG" build/distributions/*.zip
         env:
           TAG: ${{ github.event.release.tag_name }}
