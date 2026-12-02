@@ -20,7 +20,6 @@ jobs:
 
       - name: Build with Gradle
         run: ./gradlew buildPlugin
-        working-directory: gwt
 
       - name: Read version from gradle.properties
         id: version
