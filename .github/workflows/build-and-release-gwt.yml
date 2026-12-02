@@ -1,9 +1,17 @@
 # Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
 name: Build and Release GWT
 
+# Publishing a GitHub release builds the plugin with the release's tag as its
+# version (a leading "v" is stripped) and attaches the zip to that release.
 on:
   workflow_dispatch:
   push:
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
 
 jobs:
   build-and-release:
@@ -20,17 +28,18 @@ jobs:
           java-version: '21'
 
       - name: Build with Gradle
+        if: github.event_name != 'release'
         run: ./gradlew buildPlugin
 
-      - name: Read version from gradle.properties
-        id: version
-        run: |
-          VERSION=$(grep '^pluginVersion\s*=' gradle.properties | sed 's/pluginVersion\s*=\s*\(.*\)/\1/')
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Build release with Gradle
+        if: github.event_name == 'release'
+        run: ./gradlew buildPlugin -PpluginVersion="${TAG#v}"
+        env:
+          TAG: ${{ github.event.release.tag_name }}
 
-#      - name: Create GitHub Release
-#        uses: softprops/action-gh-release@v2
-#        with:
-#          tag_name: gwt-v${{ steps.version.outputs.version }}
-#          name: GWT v${{ steps.version.outputs.version }}
-#          files: build/distributions/*.zip
+      - name: Upload to release
+        if: github.event_name == 'release'
+        run: gh release upload "$TAG" build/distributions/*.zip
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
