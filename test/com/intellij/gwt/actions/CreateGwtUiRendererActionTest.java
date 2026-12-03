@@ -3,8 +3,13 @@ package com.intellij.gwt.actions;
 import com.intellij.codeInsight.template.impl.TemplateManagerImpl;
 import com.intellij.gwt.GwtMultiFileTestCase;
 import com.intellij.openapi.actionSystem.IdeActions;
+import com.intellij.openapi.application.WriteAction;
 import com.intellij.openapi.command.WriteCommandAction;
 import com.intellij.openapi.fileEditor.FileEditorManager;
+import com.intellij.openapi.projectRoots.JavaSdk;
+import com.intellij.openapi.projectRoots.ProjectJdkTable;
+import com.intellij.openapi.projectRoots.Sdk;
+import com.intellij.openapi.roots.ModuleRootModificationUtil;
 import com.intellij.openapi.util.ThrowableComputable;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.testFramework.LightPlatformCodeInsightTestCase;
@@ -17,6 +22,9 @@ public class CreateGwtUiRendererActionTest extends GwtMultiFileTestCase {
   @Override
   protected void setUp() throws Exception {
     super.setUp();
+    Sdk sdk = JavaSdk.getInstance().createJdk("test JDK", System.getProperty("java.home"), false);
+    WriteAction.run(() -> ProjectJdkTable.getInstance().addJdk(sdk, getTestRootDisposable()));
+    ModuleRootModificationUtil.setModuleSdk(myModule, sdk);
     TemplateManagerImpl.setTemplateTesting(getTestRootDisposable());
   }
 

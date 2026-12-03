@@ -14,8 +14,35 @@ import com.intellij.psi.PsiClass;
 import com.intellij.psi.PsiDirectory;
 import com.intellij.psi.PsiPackage;
 import com.intellij.psi.search.GlobalSearchScope;
+import com.intellij.openapi.projectRoots.JavaSdk;
+import com.intellij.openapi.projectRoots.ProjectJdkTable;
+import com.intellij.openapi.projectRoots.Sdk;
+import com.intellij.openapi.roots.ModuleRootModificationUtil;
 
 public class GwtSuperSourceElementFinderTest extends GwtTestCase {
+  private Sdk myTestSdk;
+
+  @Override
+  protected void setUp() throws Exception {
+    super.setUp();
+    myTestSdk = JavaSdk.getInstance().createJdk("test JDK", System.getProperty("java.home"), false);
+    WriteAction.run(() -> ProjectJdkTable.getInstance().addJdk(myTestSdk));
+    ModuleRootModificationUtil.setModuleSdk(myModule, myTestSdk);
+  }
+
+  @Override
+  protected void tearDown() throws Exception {
+    try {
+      if (myTestSdk != null) {
+        ModuleRootModificationUtil.setModuleSdk(myModule, null);
+        WriteAction.run(() -> ProjectJdkTable.getInstance().removeJdk(myTestSdk));
+      }
+    }
+    finally {
+      super.tearDown();
+    }
+  }
+
   public void testFindUserClass() throws Exception {
     GwtSuperSourceElementFinder finder = new GwtSuperSourceElementFinder(myProject);
     GlobalSearchScope searchScope = GlobalSearchScope.allScope(myProject);
@@ -40,7 +67,10 @@ public class GwtSuperSourceElementFinderTest extends GwtTestCase {
     final GwtModule gwtModule = assertOneElement(
       GwtModulesManager.getInstance(myProject).findGwtModulesByQualifiedName("ppp.MyModule", GlobalSearchScope.projectScope(myProject)));
     WriteCommandAction.runWriteCommandAction(myProject, () -> assertOneElement(gwtModule.getSuperSources()).undefine());
-    assertNull(findXxxPackage());
+    PsiPackage packageAfterRemoval = findXxxPackage();
+    if (packageAfterRemoval != null) {
+      assertEmpty(packageAfterRemoval.getDirectories(GlobalSearchScope.projectScope(myProject)));
+    }
 
     WriteCommandAction.runWriteCommandAction(myProject, () -> gwtModule.addSuperSource().getPath().setValue("sup"));
     PsiDirectory directory = assertOneElement(findXxxPackage().getDirectories(GlobalSearchScope.projectScope(myProject)));

@@ -1,15 +1,14 @@
 package com.intellij.gwt.references;
 
+import com.intellij.gwt.web.GwtWebSupport;
 import com.intellij.gwt.i18n.GwtI18nUtil;
 import com.intellij.gwt.i18n.GwtPropertyReference;
 import com.intellij.gwt.junit.GwtJUnitConstants;
 import com.intellij.gwt.module.index.GwtHtmlUtil;
 import com.intellij.gwt.module.model.GwtModule;
 import com.intellij.gwt.module.model.GwtServlet;
-import com.intellij.gwt.rpc.GwtServletUtil;
 import com.intellij.gwt.rpc.RemoteServiceUtil;
 import com.intellij.gwt.sdk.GwtVersion;
-import com.intellij.javaee.web.CommonServlet;
 import com.intellij.lang.html.HTMLLanguage;
 import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.patterns.*;
@@ -109,10 +108,8 @@ public final class GwtReferenceContributor extends PsiReferenceContributor {
       if (gwtModule != null) {
         final GwtVersion version = getGwtVersion(gwtModule);
         if (version != null && version.isHostedModeRequiresWebXml()) {
-          final CommonServlet servlet = GwtServletUtil.findServletByPath(gwtModule, myValue);
-          if (servlet != null) {
-            return servlet.getXmlTag();
-          }
+          GwtWebSupport webSupport = GwtWebSupport.getInstance();
+          return webSupport == null ? null : webSupport.findServletTag(gwtModule, myValue);
         }
         else {
           for (GwtServlet servlet : gwtModule.getServlets()) {
@@ -137,7 +134,8 @@ public final class GwtReferenceContributor extends PsiReferenceContributor {
       if (module != null) {
         final GwtVersion version = getGwtVersion(module);
         if (version != null && version.isHostedModeRequiresWebXml()) {
-          final List<String> paths = GwtServletUtil.getAllGwtServletsPaths(module);
+          GwtWebSupport webSupport = GwtWebSupport.getInstance();
+          final List<String> paths = webSupport == null ? List.of() : webSupport.getServletPaths(module);
           return ArrayUtilRt.toStringArray(paths);
         }
         else {
