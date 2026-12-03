@@ -7,6 +7,7 @@ import com.intellij.facet.ui.FacetEditorContext;
 import com.intellij.facet.ui.FacetEditorValidator;
 import com.intellij.facet.ui.FacetValidatorsManager;
 import com.intellij.openapi.roots.ModuleRootManager;
+import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess;
 import com.intellij.psi.xml.XmlFile;
 import com.intellij.psi.PsiManager;
 import com.intellij.testFramework.IndexingTestUtil;
@@ -35,6 +36,7 @@ public class GwtCoreIntegrationTest extends LightJavaCodeInsightFixtureTestCase 
   @Override
   protected void setUp() throws Exception {
     super.setUp();
+    VfsRootAccess.allowRootAccess(getTestRootDisposable(), GwtTestCase.getGwtTestDataPath());
     facet = GwtTestCase.addGwtFacet(getModule(), null);
     myFixture.addClass("package sample.client; public class Client {}");
     myFixture.addFileToProject("sample/App.gwt.xml",

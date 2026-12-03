@@ -5,6 +5,11 @@ import com.intellij.gwt.GwtTestCase;
 import com.intellij.gwt.inspections.eventListeners.GwtDeprecatedEventListenersInspection;
 import com.intellij.gwt.sdk.impl.GwtVersionImpl;
 import com.intellij.openapi.application.WriteAction;
+import com.intellij.openapi.projectRoots.JavaSdk;
+import com.intellij.openapi.projectRoots.ProjectJdkTable;
+import com.intellij.openapi.projectRoots.Sdk;
+import com.intellij.openapi.roots.ModuleRootModificationUtil;
+import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess;
 import com.intellij.testFramework.builders.JavaModuleFixtureBuilder;
 import com.intellij.testFramework.fixtures.JavaCodeInsightFixtureTestCase;
 import com.intellij.util.containers.ContainerUtil;
@@ -12,6 +17,30 @@ import com.intellij.util.containers.ContainerUtil;
 import java.util.List;
 
 public class GwtDeprecatedListenersQuickFixTest extends JavaCodeInsightFixtureTestCase {
+  private Sdk myTestSdk;
+
+  @Override
+  protected void setUp() throws Exception {
+    super.setUp();
+    VfsRootAccess.allowRootAccess(getTestRootDisposable(), GwtTestCase.getGwtTestDataPath());
+    myTestSdk = JavaSdk.getInstance().createJdk("test JDK", System.getProperty("java.home"), false);
+    WriteAction.run(() -> ProjectJdkTable.getInstance().addJdk(myTestSdk));
+    ModuleRootModificationUtil.setModuleSdk(myFixture.getModule(), myTestSdk);
+  }
+
+  @Override
+  protected void tearDown() throws Exception {
+    try {
+      if (myTestSdk != null) {
+        ModuleRootModificationUtil.setModuleSdk(myFixture.getModule(), null);
+        WriteAction.run(() -> ProjectJdkTable.getInstance().removeJdk(myTestSdk));
+      }
+    }
+    finally {
+      super.tearDown();
+    }
+  }
+
   public void testAddAnonymousListener() { doTest(); }
   public void testListenerAssignedToLocal() { doTest(); }
   public void testListenerAssignedToField() { doTest(); }
