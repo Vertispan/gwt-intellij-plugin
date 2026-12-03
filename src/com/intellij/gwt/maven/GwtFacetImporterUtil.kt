@@ -1,9 +1,7 @@
 package com.intellij.gwt.maven
 
-import com.intellij.openapi.progress.runBlockingMaybeCancellable
 import org.jetbrains.idea.maven.model.MavenArtifact
 import org.jetbrains.idea.maven.model.MavenArtifactInfo
-import org.jetbrains.idea.maven.model.MavenExplicitProfiles
 import org.jetbrains.idea.maven.model.MavenRemoteRepository
 import org.jetbrains.idea.maven.server.MavenEmbedderWrapper
 import org.jetbrains.jps.gwt.model.GwtSdkPaths
@@ -18,14 +16,7 @@ class GwtFacetImporterUtil {
                                     repos: List<MavenRemoteRepository>): Collection<MavenArtifact> {
       val oldGroupArtifact = MavenArtifactInfo(GwtSdkPaths.OLD_GROUP_ID, artifactId, gwtVersion, "jar", classifier)
       val newGroupArtifact = MavenArtifactInfo(GwtSdkPaths.NEW_GROUP_ID, artifactId, gwtVersion, "jar", classifier)
-      return runBlockingMaybeCancellable {
-        embedder.resolveProcessorPathEntries(
-          listOf(oldGroupArtifact, newGroupArtifact),
-          repos,
-          emptyMap(),
-          MavenExplicitProfiles(emptyList(), emptyList())
-        ).mavenResolvedArtifacts
-      }
+      return embedder.resolveArtifactTransitively(listOf(oldGroupArtifact, newGroupArtifact), repos).mavenResolvedArtifacts
     }
   }
 }
