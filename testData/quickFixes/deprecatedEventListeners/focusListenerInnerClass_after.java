@@ -9,6 +9,7 @@ public class MyModule implements EntryPoint {
     }
 
     private static class MyFocusListenerAdapter implements FocusHandler {
+        @Override
         public void onFocus(FocusEvent focusEvent) {
             System.out.println("xxx");
         }

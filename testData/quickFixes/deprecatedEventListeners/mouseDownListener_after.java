@@ -6,6 +6,7 @@ public class MyModule implements EntryPoint {
     public void onModuleLoad() {
         Button button = new Button("aaa");
         MouseDownHandler listener = new MouseDownHandler() {
+            @Override
             public void onMouseDown(MouseDownEvent mouseDownEvent) {
                 System.out.println("239");
             }
