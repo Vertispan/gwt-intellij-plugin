@@ -16,7 +16,7 @@
 
 package com.intellij.gwt.facet;
 
-import com.intellij.gwt.web.GwtWebSupport;
+import com.intellij.compiler.impl.BuildTargetScopeProvider;
 import com.intellij.facet.impl.ui.FacetEditorContextBase;
 import com.intellij.facet.ui.FacetConfigurationQuickFix;
 import com.intellij.facet.ui.FacetEditorContext;
@@ -25,6 +25,7 @@ import com.intellij.facet.ui.FacetEditorValidator;
 import com.intellij.facet.ui.FacetValidatorsManager;
 import com.intellij.facet.ui.ValidationResult;
 import com.intellij.gwt.GwtBundle;
+import com.intellij.gwt.build.GwtBuildTargetScopeProvider;
 import com.intellij.gwt.make.GwtCompilerWorkspaceConfiguration;
 import com.intellij.gwt.module.GwtModulesManager;
 import com.intellij.gwt.module.model.GwtModule;
@@ -33,6 +34,7 @@ import com.intellij.gwt.sdk.GwtSdk;
 import com.intellij.gwt.sdk.GwtSdkManager;
 import com.intellij.gwt.sdk.GwtSdkType;
 import com.intellij.gwt.sdk.GwtSdkUtil;
+import com.intellij.gwt.web.GwtWebSupport;
 import com.intellij.gwt.web.GwtWebUtil;
 import com.intellij.openapi.module.Module;
 import com.intellij.openapi.project.DumbService;
@@ -294,10 +296,12 @@ public class GwtFacetEditor extends FacetEditorTab {
       }
     }, myGwtPathEditor.getComboBox());
 
-    validatorsManager.registerValidator(new GwtFacetArtifactValidator((GwtFacet)editorContext.getFacet(),
-      () -> ((FacetEditorContextBase)myEditorContext).getArtifactsStructureContext(), this::getSelectedWebFacet));
     if (webSupport == null) {
       myWebFacetBox.getParent().setVisible(false);
+    }
+    if (BuildTargetScopeProvider.EP_NAME.getExtensionList().stream().anyMatch(GwtBuildTargetScopeProvider.class::isInstance)) {
+      validatorsManager.registerValidator(new GwtFacetArtifactValidator((GwtFacet)editorContext.getFacet(),
+        () -> ((FacetEditorContextBase)myEditorContext).getArtifactsStructureContext(), this::getSelectedWebFacet));
     }
 
     final ColumnInfo[] columns = {ENABLED_COLUMN, MODULE_NAME_COLUMN, OUTPUT_PATH_COLUMN};

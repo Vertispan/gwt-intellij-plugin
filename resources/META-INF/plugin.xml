@@ -4,32 +4,32 @@
   <id>com.intellij.gwt</id>
   <description>
     <![CDATA[
-      Simplifies development of web applications based on
-      <a href="https://www.gwtproject.org/overview.html">Google Web Toolkit</a>.
-        <ul>
-        <li>Coding assistance specific to GWT: code completion, syntax and error highlighting with quick fixes, refactorings, and much more</li>
-        <li>Dedicated run configurations</li>
-        <li>Integration with the GWT compiler</li>
-        <li>Automatic creation of GWT components.</li>
-        </ul>
+      <p>Simplifies development of web applications based on
+      <a href="https://www.gwtproject.org/overview.html">Google Web Toolkit</a>.</p>
+      <p>IntelliJ IDEA 2026.3 free mode supports GWT facets, module XML, local SDK detection, and coding assistance for
+      Java/RPC, UiBinder, ClientBundle, and JSNI.</p>
+      <p>Ultimate supports Maven and Gradle import, GWT compiler and test integration, and artifact setup.</p>
+      <p><b>Requires IntelliJ IDEA Ultimate and the corresponding bundled plugins enabled:</b></p>
+      <ul>
+        <li>Web/Servlets: web.xml inspections and servlet registration, Web facet/root integration, and WAR artifact import and validation.</li>
+        <li>Web/Servlets and Application Servers: dedicated GWT DevMode/Super Dev Mode run configurations, sample web-application setup, and application-server integration.</li>
+        <li>JavaScript Debugger, in addition to the Web/server plugins: GWT JavaScript debugging integration.</li>
+      </ul>
+      <p>Ultimate integrations load only when their required plugins are available. Core GWT support remains
+      available without them, and existing Web facet associations are preserved when editing in free mode.</p>
       ]]>
   </description>
   <resource-bundle>messages.GwtBundle</resource-bundle>
 
   <dependencies>
-    <plugin id="com.intellij.modules.ultimate"/>
-    <plugin id="com.intellij.modules.idea.ultimate"/>
     <plugin id="JavaScript"/>
     <!-- region Generated dependencies - run `Generate Product Layouts` to regenerate -->
     <plugin id="com.intellij.css"/>
     <plugin id="com.intellij.java-i18n"/>
-    <plugin id="com.intellij.javaee.app.servers.integration"/>
-    <plugin id="com.intellij.javaee.web"/>
     <module name="intellij.css.analysis"/>
     <module name="intellij.css.backend"/>
     <module name="intellij.css.common"/>
     <module name="intellij.css.common.psi"/>
-    <module name="intellij.gradle.java"/>
     <module name="intellij.java"/>
     <module name="intellij.java.aetherDependencyResolver"/>
     <module name="intellij.java.compiler"/>
@@ -44,21 +44,13 @@
     <module name="intellij.java.psi"/>
     <module name="intellij.java.syntax"/>
     <module name="intellij.java.ui"/>
-    <module name="intellij.javaee.app.servers"/>
-    <module name="intellij.javaee.ejb"/>
     <module name="intellij.javaee.platform"/>
-    <module name="intellij.javaee.platform.impl"/>
-    <module name="intellij.javaee.web"/>
     <module name="intellij.javascript.analysis.impl"/>
     <module name="intellij.javascript.backend"/>
     <module name="intellij.javascript.common"/>
-    <module name="intellij.javascript.debugger.ui"/>
     <module name="intellij.javascript.parser"/>
     <module name="intellij.javascript.psi.impl"/>
-    <module name="intellij.maven"/>
     <module name="intellij.platform.jps.build"/>
-    <module name="intellij.platform.scriptDebugger.backend"/>
-    <module name="intellij.platform.webide"/>
     <module name="intellij.properties.backend.psi"/>
     <module name="intellij.properties.psi"/>
     <module name="intellij.xml.dom"/>
@@ -69,12 +61,11 @@
   </dependencies>
 
   <content namespace="intellij-gwt">
-    <module name="intellij.gwt.spring"/>
-    <module name="intellij.gwt.dev"/>
+    <module name="intellij.gwt.spring" loading="optional"/>
+    <module name="intellij.gwt.dev" loading="optional"/>
   </content>
 
-  <depends optional="true" config-file="gwt-maven-support.xml">org.jetbrains.idea.maven</depends>
-  <depends optional="true" config-file="gradle-support.xml">org.jetbrains.plugins.gradle</depends>
+  <depends optional="true" config-file="gwt-build-support.xml">com.intellij.modules.ultimate</depends>
   <depends optional="true" config-file="gwt-web-support.xml">com.intellij.javaee.web</depends>
   <vendor>JetBrains</vendor>
   <category>JVM Frameworks</category>
@@ -89,10 +80,8 @@
   <extensions defaultExtensionNs="com.intellij">
     <facetType implementation="com.intellij.gwt.facet.GwtFacetType"/>
     <framework.detector implementation="com.intellij.gwt.facet.GwtFacetType$GwtFrameworkDetector"/>
-    <junitPatcher implementation="com.intellij.gwt.junit.GwtJUnitPatcher"/>
     <packaging.elementType implementation="com.intellij.gwt.packaging.GwtCompilerOutputElementType"/>
     <packaging.elementType implementation="com.intellij.gwt.packaging.GwtCompilerDeployOutputElementType"/>
-    <packaging.sourceItemProvider implementation="com.intellij.gwt.packaging.GwtCompilerOutputSourceItemProvider"/>
 
     <dom.fileMetaData implementation="com.intellij.gwt.module.GwtDomFileDescription" rootTagName="module"/>
 
@@ -156,12 +145,8 @@
       implementationClass="com.intellij.gwt.jsinject.JsGwtReferenceExpressionManipulator"/>
     <codeInsight.parameterInfo language="JavaScript" implementationClass="com.intellij.gwt.jsinject.GwtJSParameterInfoHandler"/>
 
-    <compiler.task execute="BEFORE" implementation="com.intellij.gwt.make.GwtModulesIndexBuildTask"/>
     <projectService serviceInterface="com.intellij.gwt.make.GwtCompilerWorkspaceConfiguration"
                     serviceImplementation="com.intellij.gwt.make.GwtCompilerWorkspaceConfigurationImpl"/>
-    <compileServer.plugin classpath="gwt-jps.jar"/>
-    <compiler.buildTargetScopeProvider implementation="com.intellij.gwt.build.GwtBuildTargetScopeProvider"/>
-    <projectService serviceImplementation="com.intellij.gwt.make.GwtBuilderMessageHandler"/>
 
     <javadocTagInfo implementation="com.intellij.gwt.refactorings.KeyTagInfo"/>
     <javadocTagInfo implementation="com.intellij.gwt.refactorings.TypeArgsTagInfo"/>
@@ -365,9 +350,5 @@
       <add-to-group group-id="GenerateGroup" anchor="last"/>
     </action>
 
-    <action id="GWT.GenerateCompileReport" class="com.intellij.gwt.make.report.GenerateCompileReportAction"
-            icon="com.intellij.gwt.icons.GwtIcons.GoogleSmall">
-      <add-to-group group-id="ToolsMenu" anchor="last"/>
-    </action>
   </actions>
 </idea-plugin>

@@ -1,6 +1,11 @@
 package com.intellij.gwt;
 
+import com.intellij.compiler.impl.BuildTargetScopeProvider;
+import com.intellij.execution.JUnitPatcher;
 import com.intellij.execution.configurations.ConfigurationType;
+import com.intellij.gwt.build.GwtBuildTargetScopeProvider;
+import com.intellij.gwt.junit.GwtJUnitPatcher;
+import com.intellij.gwt.sdk.GwtSdkType;
 import com.intellij.ide.plugins.PluginManagerCore;
 import com.intellij.codeInspection.LocalInspectionEP;
 import com.intellij.gwt.run.GwtDevModeServerProvider;
@@ -44,6 +49,13 @@ public class GwtOptionalIntegrationTest extends LightJavaCodeInsightFixtureTestC
     ClassLoader loader = plugin.getPluginClassLoader();
     assertNotNull(Class.forName("com.intellij.javaee.ui.packaging.ExplodedWarArtifactType", true, loader));
     assertNotNull(Class.forName("org.jetbrains.debugger.sourcemap.SourceFileResolver", true, loader));
+  }
+
+  public void testBuildIntegrationsWithUltimate() {
+    assertNotNull(GwtSdkType.findType("maven"));
+    assertNotNull(GwtSdkType.findType("gradle"));
+    assertTrue(BuildTargetScopeProvider.EP_NAME.getExtensionList().stream().anyMatch(GwtBuildTargetScopeProvider.class::isInstance));
+    assertTrue(JUnitPatcher.JUNIT_PATCHER_EP.getExtensionList().stream().anyMatch(GwtJUnitPatcher.class::isInstance));
   }
 
   public void testRunConfigurationWithApplicationServers() {
