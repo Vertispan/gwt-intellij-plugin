@@ -121,7 +121,8 @@ public class GwtFacetArtifactValidator extends FacetEditorValidator {
 
   private Collection<? extends Artifact> getSuitableArtifacts(ArtifactsStructureConfigurableContext context) {
     GwtWebSupport webSupport = GwtWebSupport.getInstance();
-    return webSupport == null ? List.of() : webSupport.getSuitableArtifacts(myFacet, mySelectedWebFacet.get(), context);
+    return webSupport == null ? context.getArtifactModel().getArtifactsByType(PlainArtifactType.getInstance())
+                              : webSupport.getSuitableArtifacts(myFacet, mySelectedWebFacet.get(), context);
   }
 
   private class MySelectArtifactPopupStep extends BaseListPopupStep<Artifact> {

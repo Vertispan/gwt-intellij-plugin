@@ -136,6 +136,8 @@ intellijPlatformTesting.testIde.register("testFreeEdition") {
         systemProperty("gwt.test.data.path", layout.projectDirectory.dir("testData").asFile.absolutePath)
         filter {
             includeTestsMatching("com.intellij.gwt.GwtFreeEditionTest")
+            includeTestsMatching("com.intellij.gwt.GwtCoreIntegrationTest")
+            includeTestsMatching("com.intellij.gwt.GwtArtifactIntegrationTest")
             includeTestsMatching("com.intellij.gwt.GwtAnnotationUtilTest")
             includeTestsMatching("com.intellij.gwt.model.GwtModuleTest")
             includeTestsMatching("com.intellij.gwt.model.GwtSourceTagTest")

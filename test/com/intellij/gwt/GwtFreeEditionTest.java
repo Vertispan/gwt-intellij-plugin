@@ -38,12 +38,12 @@ public class GwtFreeEditionTest extends LightJavaCodeInsightFixtureTestCase {
     assertEmpty(GwtDevModeServerProvider.EP_NAME.getExtensionList());
   }
 
-  public void testBuildIntegrationsRemainUltimateOnly() {
-    assertNull(GwtSdkType.findType("maven"));
-    assertNull(GwtSdkType.findType("gradle"));
-    assertNull(ActionManager.getInstance().getAction("GWT.GenerateCompileReport"));
-    assertFalse(BuildTargetScopeProvider.EP_NAME.getExtensionList().stream().anyMatch(GwtBuildTargetScopeProvider.class::isInstance));
-    assertFalse(JUnitPatcher.JUNIT_PATCHER_EP.getExtensionList().stream().anyMatch(GwtJUnitPatcher.class::isInstance));
+  public void testBuildIntegrationsAreAvailable() {
+    assertNotNull(GwtSdkType.findType("maven"));
+    assertNotNull(GwtSdkType.findType("gradle"));
+    assertNotNull(ActionManager.getInstance().getAction("GWT.GenerateCompileReport"));
+    assertTrue(BuildTargetScopeProvider.EP_NAME.getExtensionList().stream().anyMatch(GwtBuildTargetScopeProvider.class::isInstance));
+    assertTrue(JUnitPatcher.JUNIT_PATCHER_EP.getExtensionList().stream().anyMatch(GwtJUnitPatcher.class::isInstance));
   }
 
   public void testFacetAndModuleModelWithoutWebServices() {
