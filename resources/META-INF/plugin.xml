@@ -75,7 +75,7 @@
 
   <depends optional="true" config-file="gwt-maven-support.xml">org.jetbrains.idea.maven</depends>
   <depends optional="true" config-file="gradle-support.xml">org.jetbrains.plugins.gradle</depends>
-  <depends optional="true" config-file="gwt-run-support.xml">com.intellij.javaee.app.servers.integration</depends>
+  <depends optional="true" config-file="gwt-web-support.xml">com.intellij.javaee.web</depends>
   <vendor>JetBrains</vendor>
   <category>JVM Frameworks</category>
 
@@ -223,10 +223,6 @@
                      key="inspection.name.client.class.from.non.inherited.module.usage" groupKey="group.gwt.inspections.name"
                      enabledByDefault="true" level="ERROR"
                      implementationClass="com.intellij.gwt.inspections.ClientClassFromNonInheritedModuleUsageInspection"/>
-    <localInspection shortName="GwtServiceNotRegistered"
-                     key="inspection.name.gwt.remote.service.is.not.registered.in.web.xml" groupKey="group.gwt.inspections.name"
-                     enabledByDefault="true" level="ERROR"
-                     implementationClass="com.intellij.gwt.inspections.GwtServiceNotRegisteredInspection"/>
     <localInspection shortName="GwtInconsistentI18nInterface"
                      key="inspection.name.inconsistent.gwt.localizable.interface" groupKey="group.gwt.inspections.name"
                      enabledByDefault="true" level="ERROR"
