@@ -3,9 +3,11 @@ package com.intellij.gwt.inspections;
 import com.intellij.codeInspection.InspectionProfileEntry;
 import com.intellij.codeInspection.InspectionWrapperUtil;
 import com.intellij.gwt.GwtTestCase;
+import com.intellij.gwt.GwtWebTestUtil;
 import com.intellij.gwt.facet.GwtFacet;
 import com.intellij.gwt.sdk.impl.GwtVersionImpl;
-import com.intellij.javaee.web.facet.WebFacet;
+import com.intellij.gwt.web.GwtWebUtil;
+import com.intellij.gwt.web.GwtWebSupportImpl;
 import com.intellij.openapi.module.Module;
 import com.intellij.openapi.projectRoots.Sdk;
 import com.intellij.openapi.roots.ContentEntry;
@@ -63,9 +65,9 @@ public abstract class GwtInspectionsTestCase extends JavaInspectionTestCase {
 
         String webXmlPath = getTestName(true) + "/src/web.xml";
         String webXmlPathFullPath = getTestDataPath() + "/" + webXmlPath;
-        if (LocalFileSystem.getInstance().findFileByPath(webXmlPathFullPath) != null) {
-          WebFacet webFacet = GwtTestCase.addWebFacet(gwtFacet, getTestDataPath(), webXmlPath);
-          assertSame(webFacet, gwtFacet.getWebFacet());
+        if (GwtWebUtil.isWebSupportAvailable() && LocalFileSystem.getInstance().findFileByPath(webXmlPathFullPath) != null) {
+          var webFacet = GwtWebTestUtil.addWebFacet(gwtFacet, getTestDataPath(), webXmlPath);
+          assertSame(webFacet, GwtWebSupportImpl.getWebFacet(gwtFacet));
         }
       }
     };

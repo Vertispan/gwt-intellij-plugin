@@ -75,7 +75,7 @@
 
   <depends optional="true" config-file="gwt-maven-support.xml">org.jetbrains.idea.maven</depends>
   <depends optional="true" config-file="gradle-support.xml">org.jetbrains.plugins.gradle</depends>
-  <depends optional="true" config-file="javascript-debugger.xml">JavaScriptDebugger</depends>
+  <depends optional="true" config-file="gwt-web-support.xml">com.intellij.javaee.web</depends>
   <vendor>JetBrains</vendor>
   <category>JVM Frameworks</category>
 
@@ -146,10 +146,6 @@
     <superMethodsSearch implementation="com.intellij.gwt.rpc.GwtAsyncMethodSearcher"/>
     <deepestSuperMethodsSearch implementation="com.intellij.gwt.rpc.GwtDeepestAsyncMethodSearcher"/>
 
-    <frameworkSupport implementation="com.intellij.gwt.facet.GwtFacetFrameworkSupportProvider" order="last"/>
-    <configurationType implementation="com.intellij.gwt.run.GwtRunConfigurationType"/>
-    <runConfigurationProducer implementation="com.intellij.gwt.run.GwtConfigurationProvider"/>
-
     <lang.parserDefinition language="GWT JavaScript" implementationClass="com.intellij.gwt.jsinject.parser.GwtParserDefinition"/>
     <stubElementRegistryExtension implementation="com.intellij.gwt.jsinject.parser.GwtStubRegistryExtension"/>
     <lang.namesValidator language="GWT JavaScript" implementationClass="com.intellij.gwt.jsinject.parser.GwtNamesValidator"/>
@@ -195,9 +191,6 @@
                             order="first, before xml"/>
     <semContributor implementation="com.intellij.gwt.uiBinder.mapping.UiBinderSemContributor"/>
 
-    <gwt.devModeServerProvider implementation="com.intellij.gwt.run.DefaultDevModeServerProvider"/>
-    <runningApplicationUpdaterProvider implementation="com.intellij.gwt.run.DevModeUpdaterProvider"/>
-
     <semContributor implementation="com.intellij.gwt.clientBundle.ClientBundleSemContributor"/>
     <codeInsight.lineMarkerProvider language="JAVA" implementationClass="com.intellij.gwt.clientBundle.ClientBundleLineMarkerProvider"/>
     <gotoRelatedProvider implementation="com.intellij.gwt.clientBundle.CssFileToJavaClassItemProvider"/>
@@ -230,10 +223,6 @@
                      key="inspection.name.client.class.from.non.inherited.module.usage" groupKey="group.gwt.inspections.name"
                      enabledByDefault="true" level="ERROR"
                      implementationClass="com.intellij.gwt.inspections.ClientClassFromNonInheritedModuleUsageInspection"/>
-    <localInspection shortName="GwtServiceNotRegistered"
-                     key="inspection.name.gwt.remote.service.is.not.registered.in.web.xml" groupKey="group.gwt.inspections.name"
-                     enabledByDefault="true" level="ERROR"
-                     implementationClass="com.intellij.gwt.inspections.GwtServiceNotRegisteredInspection"/>
     <localInspection shortName="GwtInconsistentI18nInterface"
                      key="inspection.name.inconsistent.gwt.localizable.interface" groupKey="group.gwt.inspections.name"
                      enabledByDefault="true" level="ERROR"
