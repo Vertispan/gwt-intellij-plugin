@@ -13,6 +13,8 @@ import com.intellij.openapi.project.DumbModeBlockedFunctionality;
 import com.intellij.openapi.project.DumbService;
 import com.intellij.openapi.project.IndexNotReadyException;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.roots.LibraryOrderEntry;
+import com.intellij.openapi.roots.OrderRootType;
 import com.intellij.openapi.roots.ProjectRootManager;
 import com.intellij.openapi.util.NlsContexts;
 import com.intellij.openapi.vfs.StandardFileSystems;
@@ -22,6 +24,8 @@ import com.intellij.pom.Navigatable;
 import com.intellij.psi.JavaPsiFacade;
 import com.intellij.psi.PsiClass;
 import com.intellij.psi.PsiFile;
+import com.intellij.psi.PsiJavaFile;
+import com.intellij.psi.PsiManager;
 import com.intellij.psi.search.GlobalSearchScope;
 import com.intellij.util.Url;
 import com.intellij.util.Urls;
@@ -34,12 +38,13 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.debugger.sourcemap.SourceFileResolver;
 
 import java.net.URI;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
@@ -56,33 +61,106 @@ final class GwtFileUrlMapper extends FileUrlMapper {
   }
 
   static @NotNull List<Url> getUrlsForCodeServers(@NotNull VirtualFile file, @NotNull Project project, Collection<URI> origins) {
-    List<Url> urls = nonBlockingReadActionInSmartMode(project, () -> {
-      GwtModulesManager gwtModulesManager = GwtModulesManager.getInstance(project);
-      VirtualFile sourceRoot = ProjectRootManager.getInstance(project).getFileIndex().getSourceRootForFile(file);
-      if (sourceRoot == null || sourceRoot.getFileSystem() == StandardFileSystems.jar()) {
-        return Collections.emptyList();
-      }
-
-      List<GwtModule> gwtModules = gwtModulesManager.findGwtModulesByClientSourceFile(file);
-      if (gwtModules.isEmpty()) {
-        return Collections.emptyList();
-      }
-
-      String relativeUrlPath = VfsUtilCore.getRelativePath(file, sourceRoot, '/');
-      if (relativeUrlPath == null) {
-        return Collections.emptyList();
-      }
-
-      List<Url> result = new ArrayList<>();
-      for (GwtModule module : gwtModules) {
-        String path = PATH_PREFIX + module.getOutputName() + '/' + relativeUrlPath;
+    var urls = nonBlockingReadActionInSmartMode(project, () -> {
+      var root = classpathRoot(project, file);
+      if (root == null) return List.<Url>of();
+      String relative = VfsUtilCore.getRelativePath(file, root, '/');
+      if (relative == null) return List.<Url>of();
+      var manager = GwtModulesManager.getInstance(project);
+      var modules = manager.getAllGwtModules();
+      var owners = modules.stream().filter(module -> ownsSource(project, module, file, relative)).toList();
+      if (owners.isEmpty()) return List.<Url>of();
+      Set<Url> result = new LinkedHashSet<>();
+      for (var module : modules) {
+        var ideaModule = module.getModule();
+        if (ideaModule != null && !visibleSource(project, ideaModule, file, relative)) continue;
+        if (owners.stream().noneMatch(owner -> manager.isInheritedOrSelf(module, owner))) continue;
         for (URI origin : origins) {
-          result.add(Urls.parseEncoded(origin.toASCIIString() + path));
+          result.add(Urls.newUrl(origin.getScheme(), origin.getRawAuthority(), PATH_PREFIX + module.getOutputName() + '/' + relative));
         }
       }
-      return result;
+      return List.copyOf(result);
     }, GwtBundle.message("notification.content.gwt.file.mapping.is.not.possible.during.index.update"));
-    return urls == null ? Collections.emptyList() : urls;
+    return urls == null ? List.of() : urls;
+  }
+
+  private static VirtualFile classpathRoot(Project project, VirtualFile file) {
+    var index = ProjectRootManager.getInstance(project).getFileIndex();
+    var source = index.getSourceRootForFile(file);
+    return source != null ? source : index.getClassRootForFile(file);
+  }
+
+  private static boolean visibleSource(Project project, Module module, VirtualFile file, String relative) {
+    var scope = module.getModuleWithDependenciesAndLibrariesScope(true);
+    if (scope.contains(file)) return true;
+    var index = ProjectRootManager.getInstance(project).getFileIndex();
+    if (!index.isInLibrarySource(file)) return false;
+    for (var entry : index.getOrderEntriesForFile(file)) {
+      if (!(entry instanceof LibraryOrderEntry libraryEntry) || libraryEntry.getLibrary() == null) continue;
+      for (var root : libraryEntry.getLibrary().getFiles(OrderRootType.CLASSES)) {
+        var compiled = root.findFileByRelativePath(relative);
+        if (compiled != null && scope.contains(compiled)) return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean ownsSource(Project project, GwtModule module, VirtualFile file, String relative) {
+    if (module.isSourceFile(file) || module.isSuperSourceFile(file)) return true;
+    var index = ProjectRootManager.getInstance(project).getFileIndex();
+    if (!index.isInLibrarySource(file)) return false;
+    // Attached sources may omit .gwt.xml; use their own library's compiled GWT definition/resources.
+    for (var entry : index.getOrderEntriesForFile(file)) {
+      if (!(entry instanceof LibraryOrderEntry libraryEntry) || libraryEntry.getLibrary() == null) continue;
+      for (var root : libraryEntry.getLibrary().getFiles(OrderRootType.CLASSES)) {
+        if (!VfsUtilCore.isAncestor(root, module.getModuleFile(), false)) continue;
+        var compiledSource = root.findFileByRelativePath(relative);
+        if (compiledSource != null && (module.isSourceFile(compiledSource) || module.isSuperSourceFile(compiledSource))) return true;
+      }
+    }
+    return false;
+  }
+
+  private static VirtualFile sourceView(Project project, VirtualFile file, String relative) {
+    var index = ProjectRootManager.getInstance(project).getFileIndex();
+    if (!index.isInLibraryClasses(file)) return file;
+    for (var entry : index.getOrderEntriesForFile(file)) {
+      if (!(entry instanceof LibraryOrderEntry libraryEntry) || libraryEntry.getLibrary() == null) continue;
+      for (var root : libraryEntry.getLibrary().getFiles(OrderRootType.SOURCES)) {
+        var source = root.findFileByRelativePath(relative);
+        if (source != null) return source;
+      }
+    }
+    return file;
+  }
+
+  private static VirtualFile findSourceFile(Url url, Project project) {
+    String path = url.getPath();
+    if (!path.startsWith(PATH_PREFIX) || !path.endsWith(JavaFileType.DOT_DEFAULT_EXTENSION)) return null;
+    int separator = path.indexOf('/', PATH_PREFIX.length());
+    if (separator < 0) return null;
+    String outputName = path.substring(PATH_PREFIX.length(), separator);
+    String relative = path.substring(separator + 1);
+    if (relative.contains("\\") || Arrays.stream(relative.split("/", -1)).anyMatch(part -> part.isEmpty() || part.equals(".") || part.equals(".."))) {
+      return null;
+    }
+    return nonBlockingReadActionInSmartMode(project, () -> {
+      var manager = GwtModulesManager.getInstance(project);
+      var outputs = manager.findGwtModulesByOutputName(outputName, GlobalSearchScope.allScope(project));
+      for (var output : outputs) {
+        if (!outputName.equals(output.getOutputName())) continue;
+        var module = output.getModule();
+        var scope = module == null ? GlobalSearchScope.allScope(project) : module.getModuleWithDependenciesAndLibrariesScope(true);
+        var inherited = manager.findAllInheritedModules(List.of(output), scope);
+        for (var owner : inherited) {
+          var root = classpathRoot(project, owner.getModuleFile());
+          var file = root == null ? null : root.findFileByRelativePath(relative);
+          if (file != null && scope.contains(file) &&
+              (owner.isSourceFile(file) || owner.isSuperSourceFile(file))) return sourceView(project, file, relative);
+        }
+      }
+      return null;
+    }, GwtBundle.message("notification.content.gwt.file.mapping.is.not.possible.during.index.update"));
   }
 
   @Override
@@ -185,11 +263,24 @@ final class GwtFileUrlMapper extends FileUrlMapper {
 
   @Override
   public @Nullable Navigatable getNavigatable(@NotNull Url url, @NotNull Project project, @Nullable Url requestor) {
-    return findClass(url, project);
+    var source = findSourceFile(url, project);
+    if (source == null) return findClass(url, project);
+    return ReadAction.computeBlocking(() -> {
+      PsiFile file = PsiManager.getInstance(project).findFile(source);
+      if (file instanceof PsiJavaFile javaFile) {
+        String className = source.getNameWithoutExtension();
+        for (PsiClass candidate : javaFile.getClasses()) {
+          if (className.equals(candidate.getName())) return candidate;
+        }
+      }
+      return file;
+    });
   }
 
   @Override
   public @Nullable VirtualFile getFile(@NotNull Url url, final @NotNull Project project, @Nullable Url requestor) {
+    var source = findSourceFile(url, project);
+    if (source != null) return source;
     PsiClass psiClass = findClass(url, project);
     if (psiClass == null) {
       return null;
