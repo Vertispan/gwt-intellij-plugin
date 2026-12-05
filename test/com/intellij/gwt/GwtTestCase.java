@@ -21,6 +21,7 @@ import com.intellij.openapi.application.PathManager;
 import com.intellij.openapi.application.WriteAction;
 import com.intellij.openapi.command.WriteCommandAction;
 import com.intellij.openapi.module.Module;
+import com.intellij.openapi.projectRoots.Sdk;
 import com.intellij.openapi.roots.ModuleRootModificationUtil;
 import com.intellij.openapi.util.Computable;
 import com.intellij.openapi.util.io.FileUtil;
@@ -30,10 +31,12 @@ import com.intellij.openapi.vfs.VfsUtil;
 import com.intellij.openapi.vfs.VfsUtilCore;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.openapi.vfs.VirtualFileFilter;
+import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
 import com.intellij.psi.search.GlobalSearchScope;
 import com.intellij.psi.util.PsiTreeUtil;
+import com.intellij.testFramework.IdeaTestUtil;
 import com.intellij.testFramework.IndexingTestUtil;
 import com.intellij.testFramework.JavaPsiTestCase;
 import com.intellij.testFramework.PsiTestUtil;
@@ -45,6 +48,26 @@ import java.io.IOException;
 
 public abstract class GwtTestCase extends JavaPsiTestCase {
   @NonNls private static final String MOCK_GWT_USER_JAR_NAME = "gwt-user.jar";
+
+  @Override
+  protected void setUp() throws Exception {
+    super.setUp();
+    // The test data directory is outside the IDE home, so the VFS refuses it by default.
+    VfsRootAccess.allowRootAccess(getTestRootDisposable(), getGwtTestDataPath());
+  }
+
+  @Override
+  protected Sdk getTestProjectJdk() {
+    return getMockJdk();
+  }
+
+  /**
+   * The mock JDK for GWT tests. Mock JDKs before 11 are only available inside the IntelliJ
+   * source tree; 11 and later are downloaded by the test framework.
+   */
+  public static Sdk getMockJdk() {
+    return IdeaTestUtil.getMockJdk11();
+  }
 
   @NotNull
   protected <T extends PsiElement> T findElementByString(final VirtualFile file, final String s, final Class<T> aClass) {
