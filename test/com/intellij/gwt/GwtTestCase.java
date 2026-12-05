@@ -5,7 +5,6 @@ package com.intellij.gwt;
 
 import com.intellij.facet.FacetManager;
 import com.intellij.facet.ModifiableFacetModel;
-import com.intellij.facet.impl.FacetUtil;
 import com.intellij.gwt.facet.GwtFacet;
 import com.intellij.gwt.facet.GwtFacetConfiguration;
 import com.intellij.gwt.facet.GwtFacetType;
@@ -14,11 +13,7 @@ import com.intellij.gwt.module.model.GwtModule;
 import com.intellij.gwt.sdk.GwtVersion;
 import com.intellij.gwt.sdk.impl.GwtSdkImpl;
 import com.intellij.gwt.sdk.impl.GwtVersionImpl;
-import com.intellij.javaee.DeploymentDescriptorsConstants;
-import com.intellij.javaee.web.facet.WebFacet;
-import com.intellij.javaee.web.facet.WebFacetType;
 import com.intellij.openapi.application.PathManager;
-import com.intellij.openapi.application.WriteAction;
 import com.intellij.openapi.command.WriteCommandAction;
 import com.intellij.openapi.module.Module;
 import com.intellij.openapi.projectRoots.Sdk;
@@ -184,16 +179,6 @@ public abstract class GwtTestCase extends JavaPsiTestCase {
 
   protected GwtModulesManager getGwtManager() {
     return GwtModulesManager.getInstance(myProject);
-  }
-
-  public static WebFacet addWebFacet(final GwtFacet gwtFacet, final String testDataPath, final String webXmlPath) {
-    return WriteAction.computeAndWait(() -> {
-      WebFacet webFacet = FacetUtil.addFacet(gwtFacet.getModule(), WebFacetType.getInstance());
-      final String webXmlUrl = VfsUtilCore.pathToUrl(testDataPath) + "/" + webXmlPath;
-      webFacet.getDescriptorsContainer().getConfiguration().addConfigFile(DeploymentDescriptorsConstants.WEB_XML_META_DATA, webXmlUrl);
-      gwtFacet.getConfiguration().setWebFacetName(webFacet.getName());
-      return webFacet;
-    });
   }
 
   protected GwtModule findGwtModule(final String qualifiedName) {
