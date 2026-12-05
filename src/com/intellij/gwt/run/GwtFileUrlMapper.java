@@ -1,7 +1,6 @@
 package com.intellij.gwt.run;
 
 import com.intellij.execution.ExecutionManager;
-import com.intellij.execution.process.ProcessHandler;
 import com.intellij.gwt.GwtBundle;
 import com.intellij.gwt.module.GwtModulesManager;
 import com.intellij.gwt.module.model.GwtModule;
@@ -15,7 +14,6 @@ import com.intellij.openapi.project.DumbService;
 import com.intellij.openapi.project.IndexNotReadyException;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.roots.ProjectRootManager;
-import com.intellij.openapi.util.Key;
 import com.intellij.openapi.util.NlsContexts;
 import com.intellij.openapi.vfs.StandardFileSystems;
 import com.intellij.openapi.vfs.VfsUtilCore;
@@ -35,19 +33,17 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.debugger.sourcemap.SourceFileResolver;
 
+import java.net.URI;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
 final class GwtFileUrlMapper extends FileUrlMapper {
-  private static final int DEFAULT_PORT_NUMBER = 9876;
-  private static final Key<Integer> PORT_KEY = Key.create("gwtCodeServerPort");
   private static final @NonNls String PATH_PREFIX = "/sourcemaps/";
 
   @Override
@@ -56,19 +52,10 @@ final class GwtFileUrlMapper extends FileUrlMapper {
       return Collections.emptyList();
     }
 
-    Set<String> ports = new HashSet<>();
-    ports.add(String.valueOf(DEFAULT_PORT_NUMBER));
-    for (ProcessHandler processHandler : ExecutionManager.getInstance(project).getRunningProcesses()) {
-      Integer port = PORT_KEY.get(processHandler);
-      if (port != null) {
-        ports.add(String.valueOf(port));
-      }
-    }
-
-    return doCreateUrl(file, project, ports);
+    return getUrlsForCodeServers(file, project, GwtCodeServerUrls.getOrigins(ExecutionManager.getInstance(project).getRunningProcesses()));
   }
 
-  private static @NotNull List<Url> doCreateUrl(final @NotNull VirtualFile file, final @NotNull Project project, final Collection<String> ports) {
+  static @NotNull List<Url> getUrlsForCodeServers(@NotNull VirtualFile file, @NotNull Project project, Collection<URI> origins) {
     List<Url> urls = nonBlockingReadActionInSmartMode(project, () -> {
       GwtModulesManager gwtModulesManager = GwtModulesManager.getInstance(project);
       VirtualFile sourceRoot = ProjectRootManager.getInstance(project).getFileIndex().getSourceRootForFile(file);
@@ -86,14 +73,14 @@ final class GwtFileUrlMapper extends FileUrlMapper {
         return Collections.emptyList();
       }
 
-      Url[] result = new Url[gwtModules.size() * ports.size()];
-      for (int i = 0; i < gwtModules.size(); i++) {
-        String path = PATH_PREFIX + gwtModules.get(i).getOutputName() + '/' + relativeUrlPath;
-        for (String port : ports) {
-          result[i] = Urls.newHttpUrl("localhost:" + port, path);
+      List<Url> result = new ArrayList<>();
+      for (GwtModule module : gwtModules) {
+        String path = PATH_PREFIX + module.getOutputName() + '/' + relativeUrlPath;
+        for (URI origin : origins) {
+          result.add(Urls.parseEncoded(origin.toASCIIString() + path));
         }
       }
-      return Arrays.asList(result);
+      return result;
     }, GwtBundle.message("notification.content.gwt.file.mapping.is.not.possible.during.index.update"));
     return urls == null ? Collections.emptyList() : urls;
   }

@@ -494,7 +494,7 @@ public final class GwtCommandLineState extends JavaCommandLineStateEx {
 
     processHandler.putUserData(GWT_GENERATOR_KEY, generator);
     processHandler.putUserData(GWT_CONFIGURATION_STATE_KEY, this);
-    processHandler.addProcessListener(new GwtDevModeProcessListener());
+    processHandler.addProcessListener(new GwtDevModeProcessListener(processHandler));
     processHandler.addProcessListener(new GwtDevModeTerminationProcessListener());
     return new DefaultExecutionResult(view, processHandler, createActions(mainConsole, processHandler, executor));
   }
@@ -736,10 +736,15 @@ public final class GwtCommandLineState extends JavaCommandLineStateEx {
 
   private class GwtDevModeProcessListener extends ProcessAdapter {
 
+    private final ProcessHandler myProcessHandler;
     private boolean myOpenUrl;
     private final AtomicBoolean myBrowserOpenRequested = new AtomicBoolean();
     private final OutputLineReader myStderrReader = new DelegatingOutputLineReader(this::parseLine);
     private final OutputLineReader myStdoutReader = new DelegatingOutputLineReader(this::parseCodeServerLine);
+
+    GwtDevModeProcessListener(ProcessHandler processHandler) {
+      myProcessHandler = processHandler;
+    }
 
     @Override
     public void onTextAvailable(@NotNull ProcessEvent event, @NotNull Key outputType) {
@@ -752,7 +757,8 @@ public final class GwtCommandLineState extends JavaCommandLineStateEx {
     }
 
     private void parseCodeServerLine(@NotNull String line) {
-      if (line.startsWith("The code server is ready at ")) {
+      if (line.startsWith(GwtCodeServerUrls.READY_PREFIX)) {
+        GwtCodeServerUrls.recordReadyLine(myProcessHandler, line);
         String url = GwtSuperDevModeUrlBuilder.buildUrl(myRunConfigurationState.RUN_PAGE,
                                                        myPatchedShellParametersList.getParameters());
         if (url != null) {
