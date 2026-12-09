@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class RemoteUiConnection {
   private final SocketConnection<RemoteUiRequest, RemoteUiResponse> myConnection;
@@ -30,6 +31,7 @@ public class RemoteUiConnection {
   private final boolean myOpenInBrowser;
   private final boolean myStartJavaScriptDebugger;
   private final WebBrowser myBrowser;
+  private final AtomicBoolean myBrowserOpened = new AtomicBoolean();
 
   public RemoteUiConnection(GwtRunConfiguration configuration, @NotNull GwtVersion sdkVersion, boolean openInBrowser,
                             boolean startJavaScriptDebugger, @Nullable WebBrowser browser) {
@@ -68,9 +70,13 @@ public class RemoteUiConnection {
   }
 
   private void onInitialized(String url) {
-    if (myOpenInBrowser) {
-      JavaScriptDebuggerStarter.Util.startDebugOrLaunchBrowser(myConfiguration, url, myBrowser.getId().toString(),
-                                                               myStartJavaScriptDebugger);
+    openBrowserOnce(url);
+  }
+
+  public void openBrowserOnce(@NotNull String url) {
+    if (myOpenInBrowser && myBrowserOpened.compareAndSet(false, true)) {
+      String browserId = myBrowser == null ? null : myBrowser.getId().toString();
+      JavaScriptDebuggerStarter.Util.startDebugOrLaunchBrowser(myConfiguration, url, browserId, myStartJavaScriptDebugger);
     }
   }
 
