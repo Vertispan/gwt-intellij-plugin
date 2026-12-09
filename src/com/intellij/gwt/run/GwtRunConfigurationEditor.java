@@ -15,6 +15,7 @@
  */
 package com.intellij.gwt.run;
 
+import com.intellij.gwt.web.GwtWebSupportImpl;
 import com.intellij.application.options.ModulesComboBox;
 import com.intellij.execution.BeforeRunTask;
 import com.intellij.execution.configurations.ParametersList;
@@ -257,7 +258,7 @@ public final class GwtRunConfigurationEditor extends SettingsEditor<GwtRunConfig
       @Override
       public void actionPerformed(ActionEvent e) {
         if (DumbService.isDumb(project)) {
-          DumbModeBlockedFunctionalityCollector.INSTANCE.logFunctionalityBlocked(project, DumbModeBlockedFunctionality.Gwt);
+          DumbModeBlockedFunctionalityCollector.INSTANCE.logFunctionalityBlocked(project, DumbModeBlockedFunctionality.Other);
           Messages.showErrorDialog(myMainPanel,
                                    GwtBundle.message("message.text.gwt.module.chooser.isn.t.available.while.updating.indices"));
           return;
@@ -703,7 +704,7 @@ public final class GwtRunConfigurationEditor extends SettingsEditor<GwtRunConfig
     if (webFacets.isEmpty() || facet == null || facet.getSdkVersion().isHostedModeRequiresWebXml()) return false;
 
     if (myWebXmlField.getText().trim().isEmpty()) {
-      WebFacet webFacet = facet.getWebFacet();
+      WebFacet webFacet = GwtWebSupportImpl.getWebFacet(facet);
       if (webFacet == null) {
         webFacet = webFacets.iterator().next();
       }
