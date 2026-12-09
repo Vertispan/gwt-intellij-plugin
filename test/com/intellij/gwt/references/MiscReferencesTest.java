@@ -4,6 +4,7 @@
 
 package com.intellij.gwt.references;
 
+import com.intellij.gwt.GwtWebTestUtil;
 import com.intellij.gwt.facet.GwtFacet;
 import com.intellij.gwt.sdk.GwtVersion;
 import com.intellij.gwt.sdk.impl.GwtVersionImpl;
@@ -115,7 +116,7 @@ public class MiscReferencesTest extends GwtReferencesTestCase {
 
   private void doTestServletReferences(final String fileName, GwtVersion version) {
     final VirtualFile dir = addGwtModule("references/service/src", myModule, version);
-    addWebFacet(GwtFacet.getInstance(getModule()), getGwtTestDataPath(), "references/service/web/WEB-INF/web.xml");
+    GwtWebTestUtil.addWebFacet(GwtFacet.getInstance(getModule()), getGwtTestDataPath(), "references/service/web/WEB-INF/web.xml");
     final VirtualFile file = dir.findFileByRelativePath("client/MyService.java");
     assertNotNull(file);
 
