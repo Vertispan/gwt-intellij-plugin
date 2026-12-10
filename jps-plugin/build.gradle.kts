@@ -1,4 +1,6 @@
 // Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
+import org.jetbrains.intellij.platform.gradle.tasks.ComposedJarTask
+
 fun properties(key: String) = project.findProperty(key).toString()
 
 plugins {
@@ -38,5 +40,10 @@ tasks {
     withType<JavaCompile> {
         sourceCompatibility = "11"
         targetCompatibility = "11"
+    }
+
+    // Match the compile-server classpath in the main plugin descriptor.
+    named<ComposedJarTask>("composedJar") {
+        archiveBaseName = "gwt-jps"
     }
 }
