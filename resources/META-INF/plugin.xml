@@ -4,8 +4,8 @@
   <id>com.intellij.gwt</id>
   <description>
     <![CDATA[
-      Simplifies development of web applications based on
-      <a href="https://www.gwtproject.org/overview.html">Google Web Toolkit</a>.
+      Simplifies development of web applications based on the
+      <a href="https://www.gwtproject.org/overview.html">GWT Web Toolkit</a>.
         <ul>
         <li>Coding assistance specific to GWT: code completion, syntax and error highlighting with quick fixes, refactorings, and much more</li>
         <li>Dedicated run configurations</li>
