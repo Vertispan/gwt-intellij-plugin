@@ -115,6 +115,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -493,7 +494,7 @@ public final class GwtCommandLineState extends JavaCommandLineStateEx {
 
     processHandler.putUserData(GWT_GENERATOR_KEY, generator);
     processHandler.putUserData(GWT_CONFIGURATION_STATE_KEY, this);
-    processHandler.addProcessListener(new GwtDevModeProcessListener());
+    processHandler.addProcessListener(new GwtDevModeProcessListener(processHandler));
     processHandler.addProcessListener(new GwtDevModeTerminationProcessListener());
     return new DefaultExecutionResult(view, processHandler, createActions(mainConsole, processHandler, executor));
   }
@@ -733,15 +734,36 @@ public final class GwtCommandLineState extends JavaCommandLineStateEx {
     }
   }
 
-  private static class GwtDevModeProcessListener extends ProcessAdapter {
+  private class GwtDevModeProcessListener extends ProcessAdapter {
 
+    private final ProcessHandler myProcessHandler;
     private boolean myOpenUrl;
-    private final OutputLineReader myLineReader = new DelegatingOutputLineReader(this::parseLine);
+    private final AtomicBoolean myBrowserOpenRequested = new AtomicBoolean();
+    private final OutputLineReader myStderrReader = new DelegatingOutputLineReader(this::parseLine);
+    private final OutputLineReader myStdoutReader = new DelegatingOutputLineReader(this::parseCodeServerLine);
+
+    GwtDevModeProcessListener(ProcessHandler processHandler) {
+      myProcessHandler = processHandler;
+    }
 
     @Override
     public void onTextAvailable(@NotNull ProcessEvent event, @NotNull Key outputType) {
-      if (ProcessOutputType.isStderr(outputType)) {
-        myLineReader.parseOutput(event.getText());
+      if (myRunConfigurationState.USE_SUPER_DEV_MODE && ProcessOutputType.isStdout(outputType)) {
+        myStdoutReader.parseOutput(event.getText());
+      }
+      else if (ProcessOutputType.isStderr(outputType)) {
+        myStderrReader.parseOutput(event.getText());
+      }
+    }
+
+    private void parseCodeServerLine(@NotNull String line) {
+      if (line.startsWith(GwtCodeServerUrls.READY_PREFIX)) {
+        GwtCodeServerUrls.recordReadyLine(myProcessHandler, line);
+        String url = GwtSuperDevModeUrlBuilder.buildUrl(myRunConfigurationState.RUN_PAGE,
+                                                       myPatchedShellParametersList.getParameters());
+        if (url != null) {
+          openBrowser(url);
+        }
       }
     }
 
@@ -751,10 +773,24 @@ public final class GwtCommandLineState extends JavaCommandLineStateEx {
       }
       else if (!line.equals("the following URL:")) {
         if (myOpenUrl) {
-          BrowserUtil.browse(line);
+          openBrowser(line);
         }
         myOpenUrl = false;
       }
+    }
+
+    private void openBrowser(@NotNull String url) {
+      if (!myRunConfigurationState.OPEN_IN_BROWSER || !myBrowserOpenRequested.compareAndSet(false, true)) {
+        return;
+      }
+      ApplicationManager.getApplication().invokeLater(() -> {
+        if (myUiConnection != null) {
+          myUiConnection.openBrowserOnce(url);
+        }
+        else {
+          BrowserUtil.browse(url);
+        }
+      });
     }
   }
 
