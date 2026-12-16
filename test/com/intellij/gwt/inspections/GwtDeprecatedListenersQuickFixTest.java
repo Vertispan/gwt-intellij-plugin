@@ -5,13 +5,27 @@ import com.intellij.gwt.GwtTestCase;
 import com.intellij.gwt.inspections.eventListeners.GwtDeprecatedEventListenersInspection;
 import com.intellij.gwt.sdk.impl.GwtVersionImpl;
 import com.intellij.openapi.application.WriteAction;
-import com.intellij.testFramework.builders.JavaModuleFixtureBuilder;
+import com.intellij.openapi.projectRoots.ProjectJdkTable;
+import com.intellij.openapi.projectRoots.Sdk;
+import com.intellij.openapi.roots.ModuleRootModificationUtil;
+import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess;
 import com.intellij.testFramework.fixtures.JavaCodeInsightFixtureTestCase;
 import com.intellij.util.containers.ContainerUtil;
 
 import java.util.List;
 
 public class GwtDeprecatedListenersQuickFixTest extends JavaCodeInsightFixtureTestCase {
+  @Override
+  protected void setUp() throws Exception {
+    super.setUp();
+    // The test data directory is outside the IDE home, so the VFS refuses it by default.
+    VfsRootAccess.allowRootAccess(getTestRootDisposable(), GwtTestCase.getGwtTestDataPath());
+    // The mock JDK download needs the application, which doesn't exist yet in tuneFixture.
+    Sdk jdk = GwtTestCase.getMockJdk();
+    WriteAction.runAndWait(() -> ProjectJdkTable.getInstance().addJdk(jdk, getTestRootDisposable()));
+    ModuleRootModificationUtil.setModuleSdk(myFixture.getModule(), jdk);
+  }
+
   public void testAddAnonymousListener() { doTest(); }
   public void testListenerAssignedToLocal() { doTest(); }
   public void testListenerAssignedToField() { doTest(); }
@@ -57,11 +71,6 @@ public class GwtDeprecatedListenersQuickFixTest extends JavaCodeInsightFixtureTe
     else {
       assertEmpty(filtered);
     }
-  }
-
-  @Override
-  protected void tuneFixture(JavaModuleFixtureBuilder moduleBuilder) {
-    moduleBuilder.setMockJdkLevel(JavaModuleFixtureBuilder.MockJdkLevel.jdk15);
   }
 
   @Override

@@ -1,11 +1,11 @@
 package client;
 
 import com.google.gwt.user.client.ui.*;
-import java.awt.*;
+import java.net.*;
 
 public class MyModule {
   public void method() {
-    Window w;
+    Socket s;
     Button b;
     String s;
     java.util.Map.Entry e = null;

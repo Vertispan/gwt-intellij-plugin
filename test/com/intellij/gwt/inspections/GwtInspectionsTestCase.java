@@ -7,6 +7,7 @@ import com.intellij.gwt.facet.GwtFacet;
 import com.intellij.gwt.sdk.impl.GwtVersionImpl;
 import com.intellij.javaee.web.facet.WebFacet;
 import com.intellij.openapi.module.Module;
+import com.intellij.openapi.projectRoots.Sdk;
 import com.intellij.openapi.roots.ContentEntry;
 import com.intellij.openapi.roots.ModifiableRootModel;
 import com.intellij.openapi.roots.OrderRootType;
@@ -40,6 +41,10 @@ public abstract class GwtInspectionsTestCase extends JavaInspectionTestCase {
 
   protected DefaultLightProjectDescriptor createDescriptor(final GwtVersionImpl version) {
     return new DefaultLightProjectDescriptor() {
+      @Override
+      public Sdk getSdk() {
+        return GwtTestCase.getMockJdk();
+      }
 
       @Override
       public void configureModule(@NotNull Module module, @NotNull ModifiableRootModel model, @NotNull ContentEntry contentEntry) {
