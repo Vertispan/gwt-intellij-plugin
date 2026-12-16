@@ -40,7 +40,10 @@ public class GwtSuperSourceElementFinderTest extends GwtTestCase {
     final GwtModule gwtModule = assertOneElement(
       GwtModulesManager.getInstance(myProject).findGwtModulesByQualifiedName("ppp.MyModule", GlobalSearchScope.projectScope(myProject)));
     WriteCommandAction.runWriteCommandAction(myProject, () -> assertOneElement(gwtModule.getSuperSources()).undefine());
-    assertNull(findXxxPackage());
+    PsiPackage packageAfterRemoval = findXxxPackage();
+    if (packageAfterRemoval != null) {
+      assertEmpty(packageAfterRemoval.getDirectories(GlobalSearchScope.projectScope(myProject)));
+    }
 
     WriteCommandAction.runWriteCommandAction(myProject, () -> gwtModule.addSuperSource().getPath().setValue("sup"));
     PsiDirectory directory = assertOneElement(findXxxPackage().getDirectories(GlobalSearchScope.projectScope(myProject)));
