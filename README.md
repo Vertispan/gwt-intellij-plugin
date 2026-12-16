@@ -2,7 +2,9 @@
 
 [![JetBrains IntelliJ IDEA Plugin](https://img.shields.io/badge/IntelliJ%20IDEA-GWT%20Plugin-blue)](https://plugins.jetbrains.com/plugin/14590-gwt)
 
-This plugin provides comprehensive support for Google Web Toolkit (GWT) development in IntelliJ IDEA. It offers full coding assistance for GWT projects including code completion, syntax highlighting, error detection with quick fixes, refactorings, and much more.
+This plugin provides comprehensive support for Google Web Toolkit (GWT) development in IntelliJ IDEA. It offers coding
+assistance for GWT projects including code completion, syntax highlighting, error detection with quick fixes,
+refactorings, and much more.
 
 ## Features
 
@@ -43,7 +45,9 @@ This plugin provides comprehensive support for Google Web Toolkit (GWT) developm
 
 ## Contributing
 
-Before submitting a pull request, please [open an issue](https://github.com/Vertispan/gwt-intellij-plugin/issues) to discuss your proposed changes. This allows the maintainers to provide feedback and ensure the change aligns with the project's direction.
+Before submitting a pull request, please [open an issue](https://github.com/Vertispan/gwt-intellij-plugin/issues) to
+discuss your proposed changes. This allows the maintainers to provide feedback and ensure the change aligns with the
+project's direction.
 
 ### Building and Testing
 
