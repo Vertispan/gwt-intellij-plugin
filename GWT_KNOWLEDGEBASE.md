@@ -1,7 +1,7 @@
 <!-- Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.-->
 # GWT Plugin Knowledge Base
 
-Navigation map for coding agents working on the IntelliJ **GWT (Google Web Toolkit)** plugin
+Navigation map for coding agents working on the IntelliJ **GWT (GWT Web Toolkit)** plugin
 (`com.intellij.gwt`). Use it to jump straight to the right entry point. Paths are repo-relative;
 `src/...` = the main module, `jps-plugin/src/...` = the external build process.
 
